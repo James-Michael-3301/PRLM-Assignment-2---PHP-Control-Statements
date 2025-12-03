@@ -1,14 +1,23 @@
 <?php
+declare(strict_types=1);
+
+//Almariego, James Michael E. | WD-201
 
 $storename = "James' Gadget Galore";
-$tax = 0.12;
+$tax = 12;
+global $tax;
 
 $products = [
-	'Wireless Mouse' => 1300,
-	'Bluetooth Keyboard' => 2400,
-	'Wireless Headset' => 3300,
-	'OLED Monitor' => 6200,
-	'Prebuilt PC' => 15000,
+	'Looping Braided USB-C Cable' => ['price' => 500, 'stock' => 35 ],
+ 	'Wireless Mouse' => ['price' => 1300, 'stock' => 7 ],
+	'YMAH Bluetooth Speakers' => ['price' => 2240, 'stock' => 10 ],
+	'Bluetooth Keyboard' => ['price' => 2400, 'stock' => 5 ],
+	'Wireless Headset' => ['price' => 3300, 'stock' => 12 ],
+	'OLED Monitor' => ['price' => 6200, 'stock' => 2 ],
+	'Low-End Prebuilt PC' => ['price' => 8500, 'stock' => 5 ],
+	'Mid-Range Prebuilt PC' => ['price' => 15000 ,'stock' => 14 ],
+	'Ergonomic Gaming Chair' => ['price' => 25000 ,'stock' => 0 ],
+	'High-End Prebuilt Gaming PC' => ['price' => 33200, 'stock' => 3 ]
 ];
 
 $firdiscountmin = 6000;
@@ -16,6 +25,17 @@ $firdiscount = 0.15;
 $secdiscountmin = 3000;
 $secdiscount = 0.10;
 
+function get_reorder_message(int $stock): string {
+	return $stock < 10 ? "Yes" : "No";
+}
+
+function get_total_value(float $price, int $qty): float {
+	return $price * $qty;
+}
+
+function get_tax_due(float $price, int $qty, int $tax = 0): float {
+	return ($price * $qty) * ($tax / 100);
+}
 ?>
 
 <!DOCTYPE html>
@@ -32,13 +52,19 @@ $secdiscount = 0.10;
     <tr>
         <th>Product Name</th>
         <th>Original Price</th>
+        <th>Stock</th>
+        <th>Reorder</th>
         <th>Discount Status</th>
         <th>Final Price</th>
+        <th>Total Value</th>
+        <th>Tax Due</th>
     </tr>
-    
-	<?php foreach ($products as $name => $price) { ?>
 
-		<?php
+    <?php foreach ($products as $name => $data) { 
+
+        $price = $data['price'];
+        $stock = $data['stock'];
+
 		$finalprice = $price;
 
 	    if ($price > $firdiscountmin) {
@@ -55,9 +81,13 @@ $secdiscount = 0.10;
 
     <tr>
         <td><?= $name ?></td>
-        <td>P <?= $price ?></td>
+        <td>₱ <?= $price ?></td>
+        <td><?= $stock ?></td>
+        <td><?= get_reorder_message($stock) ?></td>
         <td><?= $message ?></td>
-        <td>P <?= $finalPrice ?></td>
+        <td>₱ <?= $finalPrice ?></td>
+        <td>₱ <?= get_total_value($price, $stock) ?></td>
+        <td>₱ <?= get_tax_due($price, $stock, $tax) ?></td>
     </tr>
 
 	<?php } ?>
